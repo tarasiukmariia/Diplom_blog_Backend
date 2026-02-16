@@ -1,5 +1,5 @@
 {
-  "name": "aishot",
+  "name": "blog-backend",
   "version": "1.0.0",
   "description": "A Node.js, TypeScript, and Express application with MongoDB integration.",
   "main": "dist/server.js",
