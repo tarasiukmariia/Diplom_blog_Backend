@@ -1,22 +1,33 @@
 import { Request, Response } from "express";
 import { PostService } from "../services/postService";
 import { UserService } from "../services/userService";
+import { ImageService } from "../services/imageService";
 
 class PostController {
   constructor(
     private postService: PostService,
-    private userService: UserService
+    private userService: UserService,
+    private imageService: ImageService
   ) {}
 
   async createPost(req: Request, res: Response) {
     try {
-      const { title, excerpt, imageUrl, content, slug } = req.body;
+      const { title, excerpt, content, slug } = req.body;
       const user = req.user as { id: string; email: string };
 
       const userRecord = await this.userService.findUser(user.id);
       if (!userRecord) {
         return res.status(404).json({ message: "User not found" });
       }
+
+      if (!req.file) {
+        return res.status(400).json({ message: "Image file is required" });
+      }
+
+      const imageUrl = await this.imageService.uploadImageFromBuffer(
+        req.file.buffer,
+        req.file.originalname
+      );
 
       const post = await this.postService.createPost({
         slug,

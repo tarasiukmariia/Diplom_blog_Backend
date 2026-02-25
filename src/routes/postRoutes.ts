@@ -1,18 +1,28 @@
 import { Router } from "express";
+import multer from "multer";
 import PostController from "../controllers/postController";
 import { PostService } from "../services/postService";
 import { authenticateToken, requireRole } from "../middleware/authMiddleware";
 import { UserService } from "../services/userService";
+import { ImageService } from "../services/imageService";
 
 const router = Router();
 const postService = new PostService();
 const userService = new UserService();
-const postController = new PostController(postService, userService);
+const imageService = new ImageService();
+const postController = new PostController(
+  postService,
+  userService,
+  imageService
+);
+
+const upload = multer();
 
 router.use(authenticateToken);
 
 router.post(
   "/",
+    upload.single("image"),
   requireRole(["admin", "writer"]),
   postController.createPost.bind(postController)
 );
