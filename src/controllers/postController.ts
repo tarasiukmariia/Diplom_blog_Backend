@@ -41,7 +41,11 @@ class PostController {
       });
       res.status(201).json(post);
     } catch (error) {
-      res.status(500).json({ message: "Failed to create post", error });
+      if (error instanceof Error) {
+        res.status(500).json({ message: error.message });
+      } else {
+        res.status(500).json({ message: "An unknown error occurred" });
+      }
     }
   }
 
@@ -69,19 +73,28 @@ class PostController {
       });
       res.status(200).json(posts);
     } catch (error) {
-      res.status(500).json({ message: "Failed to fetch posts", error });
+      if (error instanceof Error) {
+        res.status(500).json({ message: error.message });
+      } else {
+        res.status(500).json({ message: "An unknown error occurred" });
+      }
     }
   }
 
   async getPost(req: Request, res: Response) {
     try {
-      const post = await this.postService.getPost(req.params.slug);
+      const { slug } = req.params;
+      const post = await this.postService.getPost(slug, true);
       if (!post) {
         return res.status(404).json({ message: "Post not found" });
       }
       res.status(200).json(post);
     } catch (error) {
-      res.status(500).json({ message: "Failed to fetch post", error });
+      if (error instanceof Error) {
+        res.status(500).json({ message: error.message });
+      } else {
+        res.status(500).json({ message: "An unknown error occurred" });
+      }
     }
   }
 
@@ -93,7 +106,11 @@ class PostController {
       }
       res.status(200).json(post);
     } catch (error) {
-      res.status(500).json({ message: "Failed to update post", error });
+      if (error instanceof Error) {
+        res.status(500).json({ message: error.message });
+      } else {
+        res.status(500).json({ message: "An unknown error occurred" });
+      }
     }
   }
 
@@ -105,7 +122,11 @@ class PostController {
       }
       res.status(204).send();
     } catch (error) {
-      res.status(500).json({ message: "Failed to delete post", error });
+      if (error instanceof Error) {
+        res.status(500).json({ message: error.message });
+      } else {
+        res.status(500).json({ message: "An unknown error occurred" });
+      }
     }
   }
 }

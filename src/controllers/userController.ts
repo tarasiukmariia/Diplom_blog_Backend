@@ -88,7 +88,11 @@ class UserController {
       }
       res.json({ id: user._id, username: user.username, email: user.email, role: user.role });
     } catch (error) {
-      res.status(500).json({ message: 'Server error' });
+      if (error instanceof Error) {
+        res.status(500).json({ message: error.message });
+      } else {
+        res.status(500).json({ message: "An unknown error occurred" });
+      }
     }
   }
 }

@@ -9,6 +9,7 @@ export interface IPost extends Document {
   date: Date;
   imageUrl?: string;
   content: string;
+  comments: mongoose.Types.ObjectId[];
 }
 
 const postSchema: Schema = new Schema({
@@ -20,6 +21,7 @@ const postSchema: Schema = new Schema({
   date: { type: Date, default: Date.now, required: true },
   imageUrl: { type: String, required: true },
   content: { type: String, required: true },
+  comments: [{ type: mongoose.Schema.Types.ObjectId, ref: "Comment" }],
 });
 
 export default mongoose.model<IPost>("Post", postSchema);

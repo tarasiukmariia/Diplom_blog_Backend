@@ -37,6 +37,7 @@ export class PostService {
     };
 
     const posts = await Post.find(query)
+      .select("-comments")
       .sort(sortOptions[sort] || sortOptions["date-desc"])
       .skip((page - 1) * limit)
       .limit(limit);
@@ -46,8 +47,11 @@ export class PostService {
     return { posts, total };
   }
 
-  async getPost(slug: string): Promise<IPost | null> {
-    return await Post.findOne({ slug });
+  async getPost(slug: string, includeComments = false): Promise<IPost | null> {
+    if (includeComments) {
+      return await Post.findOne({ slug }).populate("comments").exec();
+    }
+    return await Post.findOne({ slug }).exec();
   }
 
   async updatePost(slug: string, data: Partial<IPost>): Promise<IPost | null> {

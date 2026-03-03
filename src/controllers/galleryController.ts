@@ -30,11 +30,11 @@ class GalleryController {
           galleryImage: {} /*galleryImage*/,
         });
     } catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message : "Unknown error";
-      res
-        .status(500)
-        .json({ message: "Failed to upload image", error: errorMessage });
+      if (error instanceof Error) {
+        res.status(500).json({ message: error.message });
+      } else {
+        res.status(500).json({ message: "An unknown error occurred" });
+      }
     }
   }
 
@@ -43,11 +43,11 @@ class GalleryController {
       const images = await this.galleryService.getImages();
       res.status(200).json(images);
     } catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message : "Unknown error";
-      res
-        .status(500)
-        .json({ message: "Failed to fetch images", error: errorMessage });
+      if (error instanceof Error) {
+        res.status(500).json({ message: error.message });
+      } else {
+        res.status(500).json({ message: "An unknown error occurred" });
+      }
     }
   }
 }
