@@ -1,9 +1,10 @@
 import express from "express";
+import bodyParser from "body-parser";
 import connectDB from "./config/db";
 import userRoutes from "./routes/userRoutes";
 import authRoutes from "./routes/authRoutes";
 import postRoutes from "./routes/postRoutes";
-import bodyParser from "body-parser";
+import galleryRoutes from "./routes/galleryRoutes";
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -18,6 +19,7 @@ connectDB();
 app.use("/api/user", userRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/posts", postRoutes);
+app.use("/api/gallery", galleryRoutes);
 
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);

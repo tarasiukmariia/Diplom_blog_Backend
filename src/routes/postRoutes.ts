@@ -7,6 +7,7 @@ import { UserService } from "../services/userService";
 import { ImageService } from "../services/imageService";
 
 const router = Router();
+
 const postService = new PostService();
 const userService = new UserService();
 const imageService = new ImageService();
