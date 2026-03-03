@@ -1,4 +1,5 @@
 import mongoose, { Schema, Document } from "mongoose";
+import { applyBaseSchemaConfig } from "../utils/baseSchemaConfig";
 
 export interface IPost extends Document {
   slug: string;
@@ -23,5 +24,7 @@ const postSchema: Schema = new Schema({
   content: { type: String, required: true },
   comments: [{ type: mongoose.Schema.Types.ObjectId, ref: "Comment" }],
 });
+
+applyBaseSchemaConfig(postSchema);
 
 export default mongoose.model<IPost>("Post", postSchema);

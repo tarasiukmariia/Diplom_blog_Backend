@@ -1,4 +1,5 @@
 import mongoose, { Schema, Document } from "mongoose";
+import { applyBaseSchemaConfig } from "../utils/baseSchemaConfig";
 
 export interface IComment extends Document {
   content: string;
@@ -20,5 +21,7 @@ const CommentSchema: Schema = new Schema(
   },
   { timestamps: true }
 );
+
+applyBaseSchemaConfig(CommentSchema);
 
 export default mongoose.model<IComment>("Comment", CommentSchema);

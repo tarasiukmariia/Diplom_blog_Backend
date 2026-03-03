@@ -1,4 +1,5 @@
 import mongoose, { Schema, Document } from "mongoose";
+import { applyBaseSchemaConfig } from "../utils/baseSchemaConfig";
 
 export interface IUser extends Document {
   username: string;
@@ -18,5 +19,7 @@ const userSchema: Schema = new Schema({
     required: true,
   },
 });
+
+applyBaseSchemaConfig(userSchema);
 
 export default mongoose.model<IUser>("User", userSchema);
