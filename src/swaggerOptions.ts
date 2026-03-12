@@ -30,10 +30,6 @@ const options: OpenAPIV3.Document = {
             type: "string",
             description: "User's email",
           },
-          password: {
-            type: "string",
-            description: "User's password",
-          },
           role: {
             type: "string",
             description: "User's role",
@@ -141,6 +137,111 @@ const options: OpenAPIV3.Document = {
             type: "string",
             format: "date-time",
             description: "Timestamp when the gallery item was last updated",
+          },
+        },
+      },
+      RegisterRequest: {
+        type: "object",
+        properties: {
+          username: {
+            type: "string",
+            description: "The username for the new user",
+          },
+          email: {
+            type: "string",
+            description: "The email for the new user",
+          },
+          password: {
+            type: "string",
+            description: "The password for the new user",
+          },
+          role: {
+            type: "string",
+            description: "The role for the new user",
+            enum: ["writer", "reader"],
+          },
+        },
+        required: ["username", "email", "password", "role"],
+      },
+      LoginRequest: {
+        type: "object",
+        properties: {
+          email: {
+            type: "string",
+            description: "The email of the user",
+          },
+          password: {
+            type: "string",
+            description: "The password of the user",
+          },
+        },
+        required: ["email", "password"],
+      },
+      LoginResponse: {
+        type: "object",
+        properties: {
+          token: {
+            type: "string",
+            description: "JWT token for authentication",
+          },
+          role: {
+            type: "string",
+            description: "Role of the authenticated user",
+            enum: ["writer", "reader"],
+          },
+        },
+      },
+      CreateCommentRequest: {
+        type: "object",
+        properties: {
+          content: {
+            type: "string",
+            description: "The content of the comment",
+          },
+          postId: {
+            type: "string",
+            description: "The ID of the post the comment is associated with",
+          },
+        },
+        required: ["content", "postId"],
+      },
+      CreatePostRequest: {
+        type: "object",
+        properties: {
+          slug: {
+            type: "string",
+            description: "Unique slug for the post",
+          },
+          title: {
+            type: "string",
+            description: "The title of the post",
+          },
+          content: {
+            type: "string",
+            description: "The full content of the post",
+          },
+          excerpt: {
+            type: "string",
+            description: "A short summary of the post",
+          },
+          image: {
+            type: "string",
+            format: "binary",
+            description: "Image file for the post",
+          },
+        },
+        required: ["slug", "title", "content", "excerpt", "image"],
+      },
+      UploadToGalleryResponse: {
+        type: "object",
+        properties: {
+          message: {
+            type: "string",
+            description: "Confirmation message for the upload",
+          },
+          galleryImage: {
+            $ref: "#/components/schemas/Gallery",
+            description: "Details of the uploaded gallery image",
           },
         },
       },

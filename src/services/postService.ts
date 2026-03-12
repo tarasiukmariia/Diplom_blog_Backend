@@ -51,15 +51,15 @@ export class PostService {
     if (includeComments) {
       return await Post.findOne({ slug }).populate("comments").exec();
     }
-    return await Post.findOne({ slug }).exec();
+    return await Post.findOne({ slug }).populate("comments").exec();
   }
 
   async updatePost(slug: string, data: Partial<IPost>): Promise<IPost | null> {
-    return await Post.findOneAndUpdate({ slug }, data, { new: true });
+    return await Post.findOneAndUpdate({ slug }, data, { new: true }).populate("comments");
   }
 
   async deletePost(slug: string): Promise<boolean> {
-    const result = await Post.deleteOne({ slug });
+    const result = await Post.deleteOne({ slug }).populate("comments");
     return result.deletedCount > 0;
   }
 }

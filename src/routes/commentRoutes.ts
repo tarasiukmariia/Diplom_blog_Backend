@@ -27,7 +27,7 @@ router.use(authenticateToken);
  *       content:
  *         application/json:
  *           schema:
- *             $ref: '#/components/schemas/Comment'
+ *             $ref: '#/components/schemas/CreateCommentRequest'
  *     responses:
  *       201:
  *         description: Comment created successfully
@@ -52,7 +52,7 @@ router.post("/", commentController.createComment.bind(commentController));
  *           type: string
  *         description: The comment ID
  *     responses:
- *       200:
+ *       204:
  *         description: Comment deleted successfully
  */
 router.delete(

@@ -35,9 +35,9 @@ router.use(authenticateToken);
  *     requestBody:
  *       required: true
  *       content:
- *         application/json:
+ *         multipart/form-data:
  *           schema:
- *             $ref: '#/components/schemas/Post'
+ *             $ref: '#/components/schemas/CreatePostRequest'
  *     responses:
  *       201:
  *         description: Post created successfully
@@ -59,6 +59,36 @@ router.post(
  *   get:
  *     summary: Get all posts
  *     tags: [Posts]
+ *     parameters:
+ *       - in: query
+ *         name: search
+ *         schema:
+ *           type: string
+ *         description: Search term to filter posts by title or content
+ *       - in: query
+ *         name: author
+ *         schema:
+ *           type: string
+ *         description: Filter posts by author ID
+ *       - in: query
+ *         name: sort
+ *         schema:
+ *           type: string
+ *           enum: [date-desc, date-asc, title-asc, title-desc]
+ *         description: Sort order for posts
+ *       - in: query
+ *         name: page
+ *         schema:
+ *           type: integer
+ *           minimum: 1
+ *         description: Page number for pagination
+ *       - in: query
+ *         name: limit
+ *         schema:
+ *           type: integer
+ *           minimum: 1
+ *           maximum: 100
+ *         description: Number of posts per page
  *     responses:
  *       200:
  *         description: Successfully retrieved posts
@@ -137,7 +167,7 @@ router.put(
  *           type: string
  *         description: The slug of the post
  *     responses:
- *       200:
+ *       204:
  *         description: Successfully deleted the post
  */
 router.delete(

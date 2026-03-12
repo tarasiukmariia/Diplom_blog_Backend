@@ -94,7 +94,7 @@ router.put("/:id", userController.updateUser.bind(userController));
  *           type: string
  *         description: The user ID
  *     responses:
- *       200:
+ *       204:
  *         description: Successfully deleted user
  */
 router.delete("/:id", userController.deleteUser.bind(userController));

@@ -42,7 +42,7 @@ router.use(authenticateToken);
  *         content:
  *           application/json:
  *             schema:
- *               $ref: '#/components/schemas/Gallery'
+ *               $ref: '#/components/schemas/UploadToGalleryResponse'
  */
 router.post(
   "/upload",
