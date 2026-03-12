@@ -6,6 +6,7 @@ import authRoutes from "./routes/authRoutes";
 import postRoutes from "./routes/postRoutes";
 import galleryRoutes from "./routes/galleryRoutes";
 import commentRoutes from "./routes/commentRoutes";
+import { setupSwagger } from "./swagger";
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -16,6 +17,8 @@ app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 
 connectDB();
+
+setupSwagger(app);
 
 app.use("/api/user", userRoutes);
 app.use("/api/auth", authRoutes);

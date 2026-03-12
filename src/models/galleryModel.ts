@@ -2,13 +2,13 @@ import mongoose from 'mongoose';
 import { applyBaseSchemaConfig } from "../utils/baseSchemaConfig";
 
 export interface IGallery extends mongoose.Document {
-  urls: string;
+  url: string;
   createdAt: Date;
   updatedAt: Date;
 }
 
 const gallerySchema = new mongoose.Schema({
-  urls: { type: String, required: true },
+  url: { type: String, required: true },
 }, { timestamps: true });
 
 applyBaseSchemaConfig(gallerySchema);

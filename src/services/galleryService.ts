@@ -2,7 +2,7 @@ import GalleryModel, { IGallery } from "../models/galleryModel";
 
 class GalleryService {
   async uploadImage(imageUrl: string): Promise<IGallery> {
-    const gallery = new GalleryModel({ urls: imageUrl });
+    const gallery = new GalleryModel({ url: imageUrl });
     return await gallery.save();
   }
 
