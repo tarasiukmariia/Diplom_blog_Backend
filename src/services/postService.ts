@@ -26,7 +26,10 @@ export class PostService {
       query.title = { $regex: search, $options: "i" };
     }
     if (author) {
-      query.author = { $regex: author, $options: "i" };
+      query.$or = [
+        { authorUsername: { $regex: author, $options: "i" } },
+        { authorEmail: { $regex: author, $options: "i" } },
+      ];
     }
 
     const sortOptions: any = {
