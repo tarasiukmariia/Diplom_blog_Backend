@@ -24,7 +24,6 @@ const postController = new PostController(
 );
 
 const upload = multer();
-router.use(authenticateToken);
 
 /**
  * @swagger
@@ -48,6 +47,7 @@ router.use(authenticateToken);
  */
 router.post(
   "/",
+  authenticateToken,
   upload.single("image"),
   requireRole(["admin", "writer"]),
   postController.createPost.bind(postController)
@@ -95,9 +95,15 @@ router.post(
  *         content:
  *           application/json:
  *             schema:
- *               type: array
- *               items:
- *                 $ref: '#/components/schemas/Post'
+ *               type: object
+ *               properties:
+ *                 posts:
+ *                   type: array
+ *                   items:
+ *                     $ref: '#/components/schemas/Post'
+ *                 total:
+ *                   type: integer
+ *                   description: Total number of posts
  */
 router.get("/", postController.getPosts.bind(postController));
 
@@ -149,6 +155,7 @@ router.get("/:slug", postController.getPost.bind(postController));
  */
 router.put(
   "/:slug",
+  authenticateToken,
   requireRole(["admin", "writer"]),
   postController.updatePost.bind(postController)
 );
@@ -172,6 +179,7 @@ router.put(
  */
 router.delete(
   "/:slug",
+  authenticateToken,
   requireRole(["admin"]),
   postController.deletePost.bind(postController)
 );
