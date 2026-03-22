@@ -98,8 +98,18 @@ const options: OpenAPIV3.Document = {
             description: "Comment content",
           },
           author: {
-            type: "string",
+            type: "object",
             description: "ID of the user who authored the comment",
+            properties: {
+              id: {
+                type: "string",
+                description: "User ID",
+              },
+              username: {
+                type: "string",
+                description: "Username of the author",
+              },
+            },
           },
           post: {
             type: "string",

@@ -52,13 +52,23 @@ export class PostService {
 
   async getPost(slug: string, includeComments = false): Promise<IPost | null> {
     if (includeComments) {
-      return await Post.findOne({ slug }).populate("comments").exec();
+      return await Post.findOne({ slug })
+        .populate({
+          path: "comments",
+          populate: {
+            path: "author",
+            select: "username",
+          },
+        })
+        .exec();
     }
-    return await Post.findOne({ slug }).populate("comments").exec();
+    return await Post.findOne({ slug }).select("-comments").exec();
   }
 
   async updatePost(slug: string, data: Partial<IPost>): Promise<IPost | null> {
-    return await Post.findOneAndUpdate({ slug }, data, { new: true }).populate("comments");
+    return await Post.findOneAndUpdate({ slug }, data, { new: true }).populate(
+      "comments"
+    );
   }
 
   async deletePost(slug: string): Promise<boolean> {
