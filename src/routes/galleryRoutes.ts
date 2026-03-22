@@ -18,7 +18,6 @@ const imageService = new ImageService();
 const galleryController = new GalleryController(galleryService, imageService);
 
 const upload = multer();
-router.use(authenticateToken);
 
 /**
  * @swagger
@@ -46,6 +45,7 @@ router.use(authenticateToken);
  */
 router.post(
   "/upload",
+  authenticateToken,
   upload.single("image"),
   requireRole(["admin"]),
   galleryController.uploadImage.bind(galleryController)
