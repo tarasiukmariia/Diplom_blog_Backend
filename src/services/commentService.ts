@@ -7,8 +7,9 @@ class CommentService {
     content: string,
     author: string,
     postId: string
-  ): Promise<IComment> {
+  ): Promise<IComment[]> {
     const post = await Post.findById(postId);
+
     if (!post) {
       throw new Error("Post not found");
     }
@@ -19,7 +20,11 @@ class CommentService {
     post.comments.push(comment._id as mongoose.Types.ObjectId);
     await post.save();
 
-    return comment;
+    const populatedComments = await Comment.find({ post: postId })
+      .populate({ path: "author", select: "username" })
+      .exec();
+
+    return populatedComments;
   }
 
   async deleteComment(commentId: string, userId: string): Promise<void> {

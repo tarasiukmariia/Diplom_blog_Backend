@@ -30,11 +30,13 @@ router.use(authenticateToken);
  *             $ref: '#/components/schemas/CreateCommentRequest'
  *     responses:
  *       201:
- *         description: Comment created successfully
+ *         description: Comments retrieved successfully
  *         content:
  *           application/json:
  *             schema:
- *               $ref: '#/components/schemas/Comment'
+ *               type: array
+ *               items:
+ *                 $ref: '#/components/schemas/Comment'
  */
 router.post("/", commentController.createComment.bind(commentController));
 

@@ -11,12 +11,12 @@ class CommentController {
 
       const author = user.id;
 
-      const comment = await this.commentService.createComment(
+      const comments = await this.commentService.createComment(
         content,
         author,
         postId
       );
-      res.status(201).json(comment);
+      res.status(201).json(comments);
     } catch (error) {
       if (error instanceof Error) {
         res.status(500).json({ message: error.message });
