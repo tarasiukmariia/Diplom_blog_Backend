@@ -5,8 +5,8 @@ import User, { IUser } from "../models/userModel";
 
 const ACCESS_SECRET = process.env.ACCESS_SECRET || "access_secret";
 const REFRESH_SECRET = process.env.REFRESH_SECRET || "refresh_secret";
-const ACCESS_EXPIRATION = "15m";
-const REFRESH_EXPIRATION = "7d";
+const ACCESS_EXPIRATION = process.env.ACCESS_EXPIRATION || "15m";
+const REFRESH_EXPIRATION = process.env.REFRESH_EXPIRATION || "7d";
 
 export class AuthService {
   async registerUser(
@@ -37,17 +37,21 @@ export class AuthService {
     const token = jwt.sign(
       { id: user._id, email: user.email, role: user.role },
       ACCESS_SECRET,
-      { expiresIn: ACCESS_EXPIRATION }
+      { expiresIn: ACCESS_EXPIRATION as jwt.SignOptions["expiresIn"] }
     );
     return { token, role: user.role };
   }
 
   generateAccessToken(payload: object): string {
-    return jwt.sign(payload, ACCESS_SECRET, { expiresIn: ACCESS_EXPIRATION });
+    return jwt.sign(payload, ACCESS_SECRET, {
+      expiresIn: ACCESS_EXPIRATION as jwt.SignOptions["expiresIn"],
+    });
   }
 
   generateRefreshToken(payload: object): string {
-    return jwt.sign(payload, REFRESH_SECRET, { expiresIn: REFRESH_EXPIRATION });
+    return jwt.sign(payload, REFRESH_SECRET, {
+      expiresIn: REFRESH_EXPIRATION as jwt.SignOptions["expiresIn"],
+    });
   }
 
   verifyToken(token: string, secret: string): JwtPayload | null {
