@@ -8,12 +8,20 @@ import galleryRoutes from "./routes/galleryRoutes";
 import commentRoutes from "./routes/commentRoutes";
 import { setupSwagger } from "./swagger";
 import cors from "cors";
+import cookieParser from "cookie-parser";
+import dotenv from "dotenv";
+
+dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-app.use(cors());
+app.use(cors({
+  origin: process.env.FRONTEND_URL,
+  credentials: true,
+}));
 
+app.use(cookieParser());
 app.use(express.json());
 
 app.use(bodyParser.json());

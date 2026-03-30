@@ -1,8 +1,12 @@
 import bcrypt from "bcrypt";
-import jwt from "jsonwebtoken";
+import jwt, { JwtPayload } from "jsonwebtoken";
+import { Request } from "express";
 import User, { IUser } from "../models/userModel";
 
-const SECRET_KEY = process.env.SECRET_KEY || "default_secret_key";
+const ACCESS_SECRET = process.env.ACCESS_SECRET || "access_secret";
+const REFRESH_SECRET = process.env.REFRESH_SECRET || "refresh_secret";
+const ACCESS_EXPIRATION = "15m";
+const REFRESH_EXPIRATION = "7d";
 
 export class AuthService {
   async registerUser(
@@ -32,9 +36,29 @@ export class AuthService {
 
     const token = jwt.sign(
       { id: user._id, email: user.email, role: user.role },
-      SECRET_KEY,
-      { expiresIn: "1d" }
+      ACCESS_SECRET,
+      { expiresIn: ACCESS_EXPIRATION }
     );
     return { token, role: user.role };
+  }
+
+  generateAccessToken(payload: object): string {
+    return jwt.sign(payload, ACCESS_SECRET, { expiresIn: ACCESS_EXPIRATION });
+  }
+
+  generateRefreshToken(payload: object): string {
+    return jwt.sign(payload, REFRESH_SECRET, { expiresIn: REFRESH_EXPIRATION });
+  }
+
+  verifyToken(token: string, secret: string): JwtPayload | null {
+    try {
+      return jwt.verify(token, secret) as JwtPayload;
+    } catch {
+      return null;
+    }
+  }
+
+  extractRefreshToken(req: Request): string | null {
+    return req.cookies?.refreshToken || null;
   }
 }

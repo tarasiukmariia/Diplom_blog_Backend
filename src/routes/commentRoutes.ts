@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { authenticateToken, requireRole } from "../middleware/authMiddleware";
+import { verifyAccessToken, requireRole } from "../middleware/authMiddleware";
 import CommentController from "../controllers/commentController";
 import CommentService from "../services/commentService";
 
@@ -14,7 +14,7 @@ const router = Router();
 const commentService = new CommentService();
 const commentController = new CommentController(commentService);
 
-router.use(authenticateToken);
+router.use(verifyAccessToken);
 
 /**
  * @swagger

@@ -36,6 +36,42 @@ class AuthController {
       }
     }
   }
+
+  async refresh(req: Request, res: Response) {
+    try {
+      const user = req.user as { id: string; email: string; role: string };
+      const accessToken = this.userService.generateAccessToken(user);
+      const refreshToken = this.userService.generateRefreshToken(user);
+
+      res
+        .cookie("refreshToken", refreshToken, {
+          httpOnly: true,
+          secure: process.env.NODE_ENV === "production",
+          sameSite: "none",
+          path: "/refresh",
+        })
+        .status(200)
+        .json({ accessToken });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to refresh tokens" });
+    }
+  }
+
+  async logout(req: Request, res: Response) {
+    try {
+      res
+        .clearCookie("refreshToken", {
+          httpOnly: true,
+          secure: process.env.NODE_ENV === "production",
+          sameSite: "none",
+          path: "/refresh",
+        })
+        .status(200)
+        .json({ message: "Logged out successfully" });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to log out" });
+    }
+  }
 }
 
 export default AuthController;

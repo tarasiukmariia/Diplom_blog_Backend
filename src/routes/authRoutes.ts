@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { AuthService } from "../services/authService";
 import AuthController from "../controllers/authController";
+import { handleRefreshToken, verifyAccessToken } from "../middleware/authMiddleware";
 
 /**
  * @swagger
@@ -56,5 +57,37 @@ router.post("/register", authController.register.bind(authController));
  *               $ref: '#/components/schemas/LoginResponse'
  */
 router.post("/login", authController.login.bind(authController));
+
+/**
+ * @swagger
+ * /api/auth/refresh:
+ *   post:
+ *     summary: Refresh access and refresh tokens
+ *     tags: [Auth]
+ *     responses:
+ *       200:
+ *         description: Tokens refreshed successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 accessToken:
+ *                   type: string
+ *                   description: New access token
+ */
+router.post("/refresh", handleRefreshToken, authController.refresh.bind(authController));
+
+/**
+ * @swagger
+ * /api/auth/logout:
+ *   post:
+ *     summary: Logout user and clear refresh token
+ *     tags: [Auth]
+ *     responses:
+ *       200:
+ *         description: Logged out successfully
+ */
+router.post("/logout", verifyAccessToken, authController.logout.bind(authController));
 
 export default router;

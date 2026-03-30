@@ -2,7 +2,7 @@ import { Router } from "express";
 import multer from "multer";
 import PostController from "../controllers/postController";
 import { PostService } from "../services/postService";
-import { authenticateToken, requireRole } from "../middleware/authMiddleware";
+import { verifyAccessToken, requireRole } from "../middleware/authMiddleware";
 import { UserService } from "../services/userService";
 import { ImageService } from "../services/imageService";
 
@@ -47,7 +47,7 @@ const upload = multer();
  */
 router.post(
   "/",
-  authenticateToken,
+  verifyAccessToken,
   upload.single("image"),
   requireRole(["admin", "writer"]),
   postController.createPost.bind(postController)
@@ -155,7 +155,7 @@ router.get("/:slug", postController.getPost.bind(postController));
  */
 router.put(
   "/:slug",
-  authenticateToken,
+  verifyAccessToken,
   requireRole(["admin", "writer"]),
   postController.updatePost.bind(postController)
 );
@@ -179,7 +179,7 @@ router.put(
  */
 router.delete(
   "/:slug",
-  authenticateToken,
+  verifyAccessToken,
   requireRole(["admin"]),
   postController.deletePost.bind(postController)
 );

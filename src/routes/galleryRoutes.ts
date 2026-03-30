@@ -1,6 +1,6 @@
 import { Router } from "express";
 import multer from "multer";
-import { authenticateToken, requireRole } from "../middleware/authMiddleware";
+import { verifyAccessToken, requireRole } from "../middleware/authMiddleware";
 import GalleryController from "../controllers/galleryController";
 import GalleryService from "../services/galleryService";
 import { ImageService } from "../services/imageService";
@@ -45,7 +45,7 @@ const upload = multer();
  */
 router.post(
   "/upload",
-  authenticateToken,
+  verifyAccessToken,
   upload.single("image"),
   requireRole(["admin"]),
   galleryController.uploadImage.bind(galleryController)
