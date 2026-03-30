@@ -26,8 +26,20 @@ class AuthController {
   async login(req: Request, res: Response) {
     try {
       const { email, password } = req.body;
-      const { token, role } = await this.userService.loginUser(email, password);
-      res.status(200).json({ message: "Login successful", token, role });
+      const { token, refreshToken, role } = await this.userService.loginUser(
+        email,
+        password
+      );
+
+      res
+        .cookie("refreshToken", refreshToken, {
+          httpOnly: true,
+          secure: process.env.NODE_ENV === "production",
+          sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+          path: "/api/auth/refresh",
+        })
+        .status(200)
+        .json({ message: "Login successful", token, role });
     } catch (error) {
       if (error instanceof Error) {
         res.status(500).json({ message: error.message });
@@ -39,16 +51,22 @@ class AuthController {
 
   async refresh(req: Request, res: Response) {
     try {
-      const user = req.user as { id: string; email: string; role: string };
-      const accessToken = this.userService.generateAccessToken(user);
-      const refreshToken = this.userService.generateRefreshToken(user);
+      const decodedUser = req.user as { id: string; email: string; role: string };
+      const userPayload = {
+        id: decodedUser.id,
+        email: decodedUser.email,
+        role: decodedUser.role,
+      };
+
+      const accessToken = this.userService.generateAccessToken(userPayload);
+      const refreshToken = this.userService.generateRefreshToken(userPayload);
 
       res
         .cookie("refreshToken", refreshToken, {
           httpOnly: true,
           secure: process.env.NODE_ENV === "production",
-          sameSite: "none",
-          path: "/refresh",
+          sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+          path: "/api/auth/refresh",
         })
         .status(200)
         .json({ accessToken });
@@ -63,8 +81,8 @@ class AuthController {
         .clearCookie("refreshToken", {
           httpOnly: true,
           secure: process.env.NODE_ENV === "production",
-          sameSite: "none",
-          path: "/refresh",
+          sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+          path: "/api/auth/refresh",
         })
         .status(200)
         .json({ message: "Logged out successfully" });

@@ -37,10 +37,15 @@ export const verifyAccessToken = (
   const token = authHeader && authHeader.split(" ")[1];
 
   if (!token) {
-    return res.status(401).json({ message: "Access token is missing or invalid" });
+    return res
+      .status(401)
+      .json({ message: "Access token is missing or invalid" });
   }
 
-  const decoded = authService.verifyToken(token, process.env.ACCESS_SECRET || "access_secret");
+  const decoded = authService.verifyToken(
+    token,
+    process.env.ACCESS_SECRET || "access_secret"
+  );
   if (!decoded) {
     return res.status(403).json({ message: "Invalid or expired access token" });
   }
@@ -60,9 +65,14 @@ export const handleRefreshToken = (
     return res.status(401).json({ message: "Refresh token is missing" });
   }
 
-  const decoded = authService.verifyToken(refreshToken, process.env.REFRESH_SECRET || "refresh_secret");
+  const decoded = authService.verifyToken(
+    refreshToken,
+    process.env.REFRESH_SECRET || "refresh_secret"
+  );
   if (!decoded) {
-    return res.status(403).json({ message: "Invalid or expired refresh token" });
+    return res
+      .status(403)
+      .json({ message: "Invalid or expired refresh token" });
   }
 
   req.user = decoded;

@@ -23,7 +23,7 @@ export class AuthService {
   async loginUser(
     email: string,
     password: string
-  ): Promise<{ token: string; role: string }> {
+  ): Promise<{ token: string; refreshToken: string; role: string }> {
     const user = await User.findOne({ email });
     if (!user) {
       throw new Error("Invalid email or password");
@@ -34,22 +34,23 @@ export class AuthService {
       throw new Error("Invalid email or password");
     }
 
-    const token = jwt.sign(
-      { id: user._id, email: user.email, role: user.role },
-      ACCESS_SECRET,
-      { expiresIn: ACCESS_EXPIRATION as jwt.SignOptions["expiresIn"] }
-    );
-    return { token, role: user.role };
+    const payload = { id: user._id, email: user.email, role: user.role };
+    const token = this.generateAccessToken(payload);
+    const refreshToken = this.generateRefreshToken(payload);
+
+    return { token, refreshToken, role: user.role };
   }
 
   generateAccessToken(payload: object): string {
-    return jwt.sign(payload, ACCESS_SECRET, {
+    const { exp, ...rest } = payload as { exp?: number } & object;
+    return jwt.sign(rest, ACCESS_SECRET, {
       expiresIn: ACCESS_EXPIRATION as jwt.SignOptions["expiresIn"],
     });
   }
 
   generateRefreshToken(payload: object): string {
-    return jwt.sign(payload, REFRESH_SECRET, {
+    const { exp, ...rest } = payload as { exp?: number } & object;
+    return jwt.sign(rest, REFRESH_SECRET, {
       expiresIn: REFRESH_EXPIRATION as jwt.SignOptions["expiresIn"],
     });
   }

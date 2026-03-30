@@ -88,6 +88,6 @@ router.post("/refresh", handleRefreshToken, authController.refresh.bind(authCont
  *       200:
  *         description: Logged out successfully
  */
-router.post("/logout", verifyAccessToken, authController.logout.bind(authController));
+router.post("/logout", authController.logout.bind(authController));
 
 export default router;
