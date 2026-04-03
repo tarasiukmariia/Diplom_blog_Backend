@@ -75,4 +75,11 @@ export class PostService {
     const result = await Post.deleteOne({ slug }).populate("comments");
     return result.deletedCount > 0;
   }
+
+  async getRelatedPosts(currentPostId: string): Promise<any[]> {
+    const posts = await Post.find({ _id: { $ne: currentPostId } })
+      .sort({ createdAt: -1 })
+      .limit(3);
+    return posts;
+  }
 }

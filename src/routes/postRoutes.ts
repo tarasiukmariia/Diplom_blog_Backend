@@ -184,4 +184,32 @@ router.delete(
   postController.deletePost.bind(postController)
 );
 
+/**
+ * @swagger
+ * /api/posts/{id}/related:
+ *   get:
+ *     summary: Get related posts
+ *     tags: [Posts]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: The ID of the current post
+ *     responses:
+ *       200:
+ *         description: Successfully retrieved related posts
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 $ref: '#/components/schemas/Post'
+ */
+router.get(
+  "/:id/related",
+  postController.getRelatedPosts.bind(postController)
+);
+
 export default router;

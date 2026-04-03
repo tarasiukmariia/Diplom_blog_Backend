@@ -129,6 +129,16 @@ class PostController {
       }
     }
   }
+
+  async getRelatedPosts(req: Request, res: Response) {
+    try {
+      const { id } = req.params;
+      const relatedPosts = await this.postService.getRelatedPosts(id);
+      res.status(200).json(relatedPosts);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch related posts" });
+    }
+  }
 }
 
 export default PostController;
