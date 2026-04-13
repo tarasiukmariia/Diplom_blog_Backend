@@ -33,10 +33,6 @@ class CommentService {
       throw new Error("Comment not found");
     }
 
-    if (!comment.author.equals(userId)) {
-      throw new Error("Unauthorized");
-    }
-
     await comment.deleteOne();
   }
 }
