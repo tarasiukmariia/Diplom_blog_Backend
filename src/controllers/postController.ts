@@ -100,7 +100,20 @@ class PostController {
 
   async updatePost(req: Request, res: Response) {
     try {
-      const post = await this.postService.updatePost(req.params.slug, req.body);
+      let imageUrl;
+      if (req.file) {
+        imageUrl = await this.imageService.uploadImageFromBuffer(
+          req.file.buffer,
+          req.file.originalname
+        );
+      }
+
+      const updatedData = {
+        ...req.body,
+        ...(imageUrl && { imageUrl }),
+      };
+
+      const post = await this.postService.updatePost(req.params.slug, updatedData);
       if (!post) {
         return res.status(404).json({ message: "Post not found" });
       }

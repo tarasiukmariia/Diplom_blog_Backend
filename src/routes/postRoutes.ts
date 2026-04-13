@@ -148,7 +148,7 @@ router.get("/:slug", postController.getPost.bind(postController));
  *       content:
  *         application/json:
  *           schema:
- *             $ref: '#/components/schemas/Post'
+ *             $ref: '#/components/schemas/UpdatePostRequest'
  *     responses:
  *       200:
  *         description: Successfully updated the post
@@ -156,6 +156,7 @@ router.get("/:slug", postController.getPost.bind(postController));
 router.put(
   "/:slug",
   verifyAccessToken,
+  upload.single("image"),
   requireRole(["admin", "writer"]),
   postController.updatePost.bind(postController)
 );
@@ -207,9 +208,6 @@ router.delete(
  *               items:
  *                 $ref: '#/components/schemas/Post'
  */
-router.get(
-  "/:id/related",
-  postController.getRelatedPosts.bind(postController)
-);
+router.get("/:id/related", postController.getRelatedPosts.bind(postController));
 
 export default router;

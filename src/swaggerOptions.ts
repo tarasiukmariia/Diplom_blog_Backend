@@ -242,6 +242,28 @@ const options: OpenAPIV3.Document = {
         },
         required: ["slug", "title", "content", "excerpt", "image"],
       },
+      UpdatePostRequest: {
+        type: "object",
+        properties: {
+          title: {
+            type: "string",
+            description: "The title of the post",
+          },
+          content: {
+            type: "string",
+            description: "The full content of the post",
+          },
+          excerpt: {
+            type: "string",
+            description: "A short summary of the post",
+          },
+          image: {
+            type: "string",
+            format: "binary",
+            description: "Image file for the post",
+          },
+        },
+      },
       UploadToGalleryResponse: {
         type: "object",
         properties: {
