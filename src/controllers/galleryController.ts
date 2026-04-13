@@ -15,20 +15,16 @@ class GalleryController {
         return res.status(400).json({ message: "Image file is required" });
       }
 
-      // uncomment when image upload is needed
+      const imageUrl = await this.imageService.uploadImageFromBuffer(
+        file.buffer,
+        file.originalname
+      );
 
-      // const imageUrl = await this.imageService.uploadImageFromBuffer(
-      //   file.buffer,
-      //   file.originalname
-      // );
-
-      // const galleryImage = await this.galleryService.uploadImage(imageUrl);
-      res
-        .status(201)
-        .json({
-          message: "Image uploaded successfully",
-          galleryImage: {} /*galleryImage*/,
-        });
+      const galleryImage = await this.galleryService.uploadImage(imageUrl);
+      res.status(201).json({
+        message: "Image uploaded successfully",
+        galleryImage: galleryImage,
+      });
     } catch (error) {
       if (error instanceof Error) {
         res.status(500).json({ message: error.message });
