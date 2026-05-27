@@ -15,11 +15,9 @@ import { ImageService } from "../services/imageService";
 
 const router = Router();
 const postService = new PostService();
-const userService = new UserService();
 const imageService = new ImageService();
 const postController = new PostController(
   postService,
-  userService,
   imageService
 );
 
@@ -181,7 +179,7 @@ router.put(
 router.delete(
   "/:slug",
   verifyAccessToken,
-  requireRole(["admin"]),
+  requireRole(["admin", "writer"]),
   postController.deletePost.bind(postController)
 );
 

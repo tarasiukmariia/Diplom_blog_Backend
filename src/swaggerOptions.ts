@@ -56,14 +56,6 @@ const options: OpenAPIV3.Document = {
             type: "string",
             description: "Short summary of the post",
           },
-          authorUsername: {
-            type: "string",
-            description: "Username of the author",
-          },
-          authorEmail: {
-            type: "string",
-            description: "Email of the author",
-          },
           date: {
             type: "string",
             format: "date-time",
@@ -83,6 +75,10 @@ const options: OpenAPIV3.Document = {
               $ref: "#/components/schemas/Comment",
             },
             description: "List of comments associated with the post",
+          },
+          author: {
+            $ref: "#/components/schemas/User",
+            description: "Details of the user who authored the post",
           },
         },
       },

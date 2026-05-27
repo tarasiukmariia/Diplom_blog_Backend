@@ -1,4 +1,5 @@
 import Post, { IPost } from "../models/postModel";
+import User from "../models/userModel";
 
 interface GetPostsOptions {
   search: string;
@@ -26,10 +27,14 @@ export class PostService {
       query.title = { $regex: search, $options: "i" };
     }
     if (author) {
-      query.$or = [
-        { authorUsername: { $regex: author, $options: "i" } },
-        { authorEmail: { $regex: author, $options: "i" } },
-      ];
+      const matchingUsers = await User.find({
+        $or: [
+          { username: { $regex: author, $options: "i" } },
+          { email: { $regex: author, $options: "i" } },
+        ],
+      }).select("_id");
+
+      query.author = { $in: matchingUsers.map((user) => user._id) };
     }
 
     const sortOptions: any = {
@@ -43,26 +48,31 @@ export class PostService {
       .select("-comments")
       .sort(sortOptions[sort] || sortOptions["date-desc"])
       .skip((page - 1) * limit)
-      .limit(limit);
+      .limit(limit)
+      .populate({
+        path: "author",
+        select: "username email",
+      });
 
     const total = await Post.countDocuments(query);
 
     return { posts, total };
   }
 
-  async getPost(slug: string, includeComments = false): Promise<IPost | null> {
-    if (includeComments) {
-      return await Post.findOne({ slug })
-        .populate({
-          path: "comments",
-          populate: {
-            path: "author",
-            select: "username",
-          },
-        })
-        .exec();
-    }
-    return await Post.findOne({ slug }).select("-comments").exec();
+  async getPost(slug: string): Promise<IPost | null> {
+    return await Post.findOne({ slug })
+      .populate({
+        path: "comments",
+        populate: {
+          path: "author",
+          select: "username",
+        },
+      })
+      .populate({
+        path: "author",
+        select: "username email",
+      })
+      .exec();
   }
 
   async updatePost(slug: string, data: Partial<IPost>): Promise<IPost | null> {

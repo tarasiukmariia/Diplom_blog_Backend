@@ -1,4 +1,5 @@
 import { Request, Response } from "express";
+import mongoose from "mongoose";
 import { PostService } from "../services/postService";
 import { UserService } from "../services/userService";
 import { ImageService } from "../services/imageService";
@@ -6,7 +7,6 @@ import { ImageService } from "../services/imageService";
 class PostController {
   constructor(
     private postService: PostService,
-    private userService: UserService,
     private imageService: ImageService
   ) {}
 
@@ -14,11 +14,6 @@ class PostController {
     try {
       const { title, excerpt, content, slug } = req.body;
       const user = req.user as { id: string; email: string };
-
-      const userRecord = await this.userService.findUser(user.id);
-      if (!userRecord) {
-        return res.status(404).json({ message: "User not found" });
-      }
 
       if (!req.file) {
         return res.status(400).json({ message: "Image file is required" });
@@ -35,9 +30,8 @@ class PostController {
         excerpt,
         imageUrl,
         content,
-        authorUsername: userRecord.username,
-        authorEmail: userRecord.email,
         date: new Date(),
+        author: new mongoose.Types.ObjectId(user.id),
       });
       res.status(201).json(post);
     } catch (error) {
@@ -84,7 +78,7 @@ class PostController {
   async getPost(req: Request, res: Response) {
     try {
       const { slug } = req.params;
-      const post = await this.postService.getPost(slug, true);
+      const post = await this.postService.getPost(slug);
       if (!post) {
         return res.status(404).json({ message: "Post not found" });
       }
@@ -113,7 +107,10 @@ class PostController {
         ...(imageUrl && { imageUrl }),
       };
 
-      const post = await this.postService.updatePost(req.params.slug, updatedData);
+      const post = await this.postService.updatePost(
+        req.params.slug,
+        updatedData
+      );
       if (!post) {
         return res.status(404).json({ message: "Post not found" });
       }
@@ -129,6 +126,19 @@ class PostController {
 
   async deletePost(req: Request, res: Response) {
     try {
+      const user = req.user as { id: string; role: string };
+      const post = await this.postService.getPost(req.params.slug);
+
+      if (!post) {
+        return res.status(404).json({ message: "Post not found" });
+      }
+
+      if (user.role === "writer" && post.author.id.toString() !== user.id) {
+        return res
+          .status(403)
+          .json({ message: "You are not authorized to delete this post" });
+      }
+
       const result = await this.postService.deletePost(req.params.slug);
       if (!result) {
         return res.status(404).json({ message: "Post not found" });
