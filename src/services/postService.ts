@@ -89,7 +89,11 @@ export class PostService {
   async getRelatedPosts(currentPostId: string): Promise<any[]> {
     const posts = await Post.find({ _id: { $ne: currentPostId } })
       .sort({ createdAt: -1 })
-      .limit(3);
+      .limit(3)
+      .populate({
+        path: "author",
+        select: "username email",
+      });
     return posts;
   }
 }
