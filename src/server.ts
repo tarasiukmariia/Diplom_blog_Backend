@@ -6,6 +6,7 @@ import authRoutes from "./routes/authRoutes";
 import postRoutes from "./routes/postRoutes";
 import galleryRoutes from "./routes/galleryRoutes";
 import commentRoutes from "./routes/commentRoutes";
+import imageRoutes from "./routes/imageRoutes";
 import { setupSwagger } from "./swagger";
 import cors from "cors";
 import cookieParser from "cookie-parser";
@@ -36,6 +37,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/posts", postRoutes);
 app.use("/api/gallery", galleryRoutes);
 app.use("/api/comments", commentRoutes);
+app.use("/api/images", imageRoutes);
 
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
