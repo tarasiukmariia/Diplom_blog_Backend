@@ -3,11 +3,13 @@ import mongoose from "mongoose";
 import { PostService } from "../services/postService";
 import { UserService } from "../services/userService";
 import { ImageService } from "../services/imageService";
+import { ComplaintService } from "../services/complaintService";
 
 class PostController {
   constructor(
     private postService: PostService,
-    private imageService: ImageService
+    private imageService: ImageService,
+    private complaintService: ComplaintService
   ) {}
 
   async createPost(req: Request, res: Response) {
@@ -143,6 +145,9 @@ class PostController {
       if (!result) {
         return res.status(404).json({ message: "Post not found" });
       }
+
+      await this.complaintService.deleteComplaintsByPostId(post.id);
+
       res.status(204).send();
     } catch (error) {
       if (error instanceof Error) {

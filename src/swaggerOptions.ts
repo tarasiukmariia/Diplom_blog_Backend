@@ -273,6 +273,106 @@ const options: OpenAPIV3.Document = {
           },
         },
       },
+      Complaint: {
+        type: "object",
+        properties: {
+          id: {
+            type: "string",
+            description: "Complaint ID",
+          },
+          post: {
+            type: "string",
+            description: "ID of the post the complaint is associated with",
+          },
+          type: {
+            type: "string",
+            description: "Type of the complaint",
+            enum: ["inappropriateContent", "spam", "harassment", "other"],
+          },
+          description: {
+            type: "string",
+            description: "Optional description of the complaint",
+          },
+          status: {
+            type: "string",
+            description: "Status of the complaint",
+            enum: ["pending", "reviewed"],
+          },
+          createdAt: {
+            type: "string",
+            format: "date-time",
+            description: "Timestamp when the complaint was created",
+          },
+          updatedAt: {
+            type: "string",
+            format: "date-time",
+            description: "Timestamp when the complaint was last updated",
+          },
+        },
+      },
+      GetComplaintsResponse: {
+        type: "object",
+        properties: {
+          complaints: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: {
+                id: {
+                  type: "string",
+                  description: "Complaint ID",
+                },
+                post: {
+                  type: "object",
+                  properties: {
+                    id: {
+                      type: "string",
+                      description: "Post ID",
+                    },
+                    title: {
+                      type: "string",
+                      description: "Post title",
+                    },
+                    slug: {
+                      type: "string",
+                      description: "Post slug",
+                    },
+                  },
+                  description: "Details of the post the complaint is associated with",
+                },
+                type: {
+                  type: "string",
+                  description: "Type of the complaint",
+                  enum: ["inappropriateContent", "spam", "harassment", "other"],
+                },
+                description: {
+                  type: "string",
+                  description: "Optional description of the complaint",
+                },
+                status: {
+                  type: "string",
+                  description: "Status of the complaint",
+                  enum: ["pending", "reviewed"],
+                },
+                createdAt: {
+                  type: "string",
+                  format: "date-time",
+                  description: "Timestamp when the complaint was created",
+                },
+                updatedAt: {
+                  type: "string",
+                  format: "date-time",
+                  description: "Timestamp when the complaint was last updated",
+                },
+              },
+            },
+          },
+          total: {
+            type: "integer",
+            description: "Total number of complaints",
+          },
+        },
+      },
     },
   },
   paths: {},

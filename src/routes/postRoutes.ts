@@ -5,6 +5,7 @@ import { PostService } from "../services/postService";
 import { verifyAccessToken, requireRole } from "../middleware/authMiddleware";
 import { UserService } from "../services/userService";
 import { ImageService } from "../services/imageService";
+import { ComplaintService } from "../services/complaintService";
 
 /**
  * @swagger
@@ -16,9 +17,11 @@ import { ImageService } from "../services/imageService";
 const router = Router();
 const postService = new PostService();
 const imageService = new ImageService();
+const complaintService = new ComplaintService();
 const postController = new PostController(
   postService,
-  imageService
+  imageService,
+  complaintService
 );
 
 const upload = multer();
