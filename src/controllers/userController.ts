@@ -1,8 +1,12 @@
 import { Request, Response } from "express";
 import { UserService } from "../services/userService";
+import { ImageService } from "../services/imageService";
 
 class UserController {
-  constructor(private userService: UserService) {}
+  constructor(
+    private userService: UserService,
+    private imageService: ImageService
+  ) {}
 
   async getUser(req: Request, res: Response) {
     try {
@@ -87,6 +91,46 @@ class UserController {
         return res.status(404).json({ message: 'User not found' });
       }
       res.json({
+        id: user._id,
+        username: user.username,
+        email: user.email,
+        role: user.role,
+        avatar: user.avatar,
+        bio: user.bio,
+        specializations: user.specializations,
+        socialLinks: user.socialLinks,
+      });
+    } catch (error) {
+      if (error instanceof Error) {
+        res.status(500).json({ message: error.message });
+      } else {
+        res.status(500).json({ message: "An unknown error occurred" });
+      }
+    }
+  }
+
+  async updateMyAvatar(req: Request, res: Response) {
+    try {
+      const userJwt = req.user as { id?: string };
+      if (!userJwt?.id) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+
+      if (!req.file) {
+        return res.status(400).json({ message: "Avatar file is required" });
+      }
+
+      const avatarUrl = await this.imageService.uploadImageFromBuffer(
+        req.file.buffer,
+        req.file.originalname
+      );
+      const user = await this.userService.updateAvatar(userJwt.id, avatarUrl);
+
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      res.status(200).json({
         id: user._id,
         username: user.username,
         email: user.email,

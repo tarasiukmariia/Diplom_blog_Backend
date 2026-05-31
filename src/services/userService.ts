@@ -12,12 +12,21 @@ export class UserService {
       email: string;
       password: string;
       role: "admin" | "writer" | "reader";
+      avatar: string;
     }>
   ) {
     if (updateData.role) {
       delete updateData.role;
     }
     return await User.findByIdAndUpdate(userId, updateData, { new: true });
+  }
+
+  async updateAvatar(userId: string, avatar: string) {
+    return await User.findByIdAndUpdate(
+      userId,
+      { $set: { avatar } },
+      { new: true }
+    );
   }
 
   async removeUser(userId: string) {

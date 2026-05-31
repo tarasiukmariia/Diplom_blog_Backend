@@ -1,7 +1,9 @@
 import { Router } from "express";
+import multer from "multer";
 import UserController from "../controllers/userController";
 import { UserService } from "../services/userService";
 import { verifyAccessToken } from "../middleware/authMiddleware";
+import { ImageService } from "../services/imageService";
 
 /**
  * @swagger
@@ -12,7 +14,9 @@ import { verifyAccessToken } from "../middleware/authMiddleware";
 
 const router = Router();
 const userService = new UserService();
-const userController = new UserController(userService);
+const imageService = new ImageService();
+const userController = new UserController(userService, imageService);
+const upload = multer();
 
 router.use(verifyAccessToken);
 
@@ -31,6 +35,38 @@ router.use(verifyAccessToken);
  *               $ref: '#/components/schemas/User'
  */
 router.get("/me", userController.getMe.bind(userController));
+
+/**
+ * @swagger
+ * /api/user/me/avatar:
+ *   put:
+ *     summary: Update current user avatar
+ *     tags: [Users]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         multipart/form-data:
+ *           schema:
+ *             type: object
+ *             required: [avatar]
+ *             properties:
+ *               avatar:
+ *                 type: string
+ *                 format: binary
+ *                 description: Avatar image file
+ *     responses:
+ *       200:
+ *         description: Successfully updated current user avatar
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/User'
+ */
+router.put(
+  "/me/avatar",
+  upload.single("avatar"),
+  userController.updateMyAvatar.bind(userController)
+);
 
 /**
  * @swagger

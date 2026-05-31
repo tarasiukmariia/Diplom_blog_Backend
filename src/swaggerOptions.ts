@@ -140,6 +140,10 @@ const options: OpenAPIV3.Document = {
                 type: "string",
                 description: "Username of the author",
               },
+              avatar: {
+                type: "string",
+                description: "Avatar URL of the author",
+              },
             },
           },
           post: {

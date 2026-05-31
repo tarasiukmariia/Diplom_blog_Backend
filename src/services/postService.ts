@@ -67,7 +67,7 @@ export class PostService {
         path: "comments",
         populate: {
           path: "author",
-          select: "username",
+          select: "username avatar",
         },
       })
       .populate({

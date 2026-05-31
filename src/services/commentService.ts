@@ -21,7 +21,7 @@ class CommentService {
     await post.save();
 
     const populatedComments = await Comment.find({ post: postId })
-      .populate({ path: "author", select: "username" })
+      .populate({ path: "author", select: "username avatar" })
       .exec();
 
     return populatedComments;
