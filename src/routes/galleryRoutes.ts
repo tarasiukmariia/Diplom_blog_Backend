@@ -46,8 +46,8 @@ const upload = multer();
 router.post(
   "/upload",
   verifyAccessToken,
+  requireRole(["writer"]),
   upload.single("image"),
-  requireRole(["admin"]),
   galleryController.uploadImage.bind(galleryController)
 );
 
@@ -55,8 +55,14 @@ router.post(
  * @swagger
  * /api/gallery:
  *   get:
- *     summary: Get all gallery images
+ *     summary: Get gallery images
  *     tags: [Gallery]
+ *     parameters:
+ *       - in: query
+ *         name: author
+ *         schema:
+ *           type: string
+ *         description: Filter images by author ID
  *     responses:
  *       200:
  *         description: Successfully retrieved gallery images
@@ -68,5 +74,29 @@ router.post(
  *                 $ref: '#/components/schemas/Gallery'
  */
 router.get("/", galleryController.getImages.bind(galleryController));
+
+/**
+ * @swagger
+ * /api/gallery/{id}:
+ *   delete:
+ *     summary: Delete a gallery image
+ *     tags: [Gallery]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Gallery image ID
+ *     responses:
+ *       204:
+ *         description: Gallery image deleted successfully
+ */
+router.delete(
+  "/:id",
+  verifyAccessToken,
+  requireRole(["writer"]),
+  galleryController.deleteImage.bind(galleryController)
+);
 
 export default router;

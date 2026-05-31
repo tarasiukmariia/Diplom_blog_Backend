@@ -55,7 +55,7 @@ router.post(
   "/upload",
   verifyAccessToken,
   upload.single("image"),
-  requireRole(["admin", "writer"]),
+  requireRole(["writer"]),
   imageController.uploadImage.bind(imageController)
 );
 

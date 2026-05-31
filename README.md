@@ -44,6 +44,21 @@ node-ts-express-app
    MONGODB_URI=<your_mongodb_connection_string>
    ```
 
+   To enable SMTP email notifications, add:
+   ```
+   SMTP_HOST=smtp.gmail.com
+   SMTP_PORT=465
+   SMTP_SECURE=true
+   SMTP_USER=your@gmail.com
+   SMTP_PASS=<app-password>
+   SMTP_FROM="GlowHub <your@gmail.com>"
+   FRONTEND_URL=http://localhost:5173
+   ```
+
+   For Gmail, enable 2-Step Verification in your Google Account, then create an
+   App Password for Mail and use that value as `SMTP_PASS`. Do not use your
+   normal Google account password and do not commit `.env`.
+
 4. **Run the application:**
    ```
    npm run start

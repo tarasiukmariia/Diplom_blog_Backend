@@ -35,6 +35,36 @@ const options: OpenAPIV3.Document = {
             description: "User's role",
             enum: ["admin", "writer", "reader"],
           },
+          bio: {
+            type: "string",
+            description: "User profile bio",
+          },
+          avatar: {
+            type: "string",
+            description: "User avatar URL",
+          },
+          specializations: {
+            type: "array",
+            items: {
+              type: "string",
+            },
+            description: "Artist specializations",
+          },
+          socialLinks: {
+            type: "object",
+            properties: {
+              instagram: {
+                type: "string",
+              },
+              facebook: {
+                type: "string",
+              },
+              tiktok: {
+                type: "string",
+              },
+            },
+            description: "Public social links",
+          },
         },
       },
       Post: {
@@ -68,6 +98,11 @@ const options: OpenAPIV3.Document = {
           content: {
             type: "string",
             description: "Full content of the post",
+          },
+          status: {
+            type: "string",
+            enum: ["pending", "approved", "rejected"],
+            description: "Moderation status of the post",
           },
           comments: {
             type: "array",
@@ -134,6 +169,24 @@ const options: OpenAPIV3.Document = {
             type: "string",
             description: "URL of the image",
           },
+          caption: {
+            type: "string",
+            description: "Optional image caption",
+          },
+          author: {
+            type: "object",
+            properties: {
+              id: {
+                type: "string",
+                description: "Author user ID",
+              },
+              username: {
+                type: "string",
+                description: "Author username",
+              },
+            },
+            description: "Gallery image author",
+          },
           createdAt: {
             type: "string",
             format: "date-time",
@@ -169,6 +222,135 @@ const options: OpenAPIV3.Document = {
         },
         required: ["username", "email", "password", "role"],
       },
+      UpdateArtistProfileRequest: {
+        type: "object",
+        properties: {
+          bio: {
+            type: "string",
+          },
+          avatar: {
+            type: "string",
+          },
+          specializations: {
+            type: "array",
+            items: {
+              type: "string",
+            },
+          },
+          socialLinks: {
+            type: "object",
+            properties: {
+              instagram: {
+                type: "string",
+              },
+              facebook: {
+                type: "string",
+              },
+              tiktok: {
+                type: "string",
+              },
+            },
+          },
+        },
+      },
+      Booking: {
+        type: "object",
+        properties: {
+          id: {
+            type: "string",
+          },
+          name: {
+            type: "string",
+          },
+          email: {
+            type: "string",
+          },
+          phone: {
+            type: "string",
+          },
+          message: {
+            type: "string",
+          },
+          artist: {
+            oneOf: [
+              { type: "string" },
+              { $ref: "#/components/schemas/User" },
+            ],
+          },
+          status: {
+            type: "string",
+            enum: ["pending", "confirmed", "rejected"],
+          },
+          createdAt: {
+            type: "string",
+            format: "date-time",
+          },
+          updatedAt: {
+            type: "string",
+            format: "date-time",
+          },
+        },
+      },
+      CreateBookingRequest: {
+        type: "object",
+        properties: {
+          name: {
+            type: "string",
+          },
+          email: {
+            type: "string",
+          },
+          phone: {
+            type: "string",
+          },
+          message: {
+            type: "string",
+          },
+          artistId: {
+            type: "string",
+          },
+        },
+        required: ["name", "email", "artistId"],
+      },
+      Subscription: {
+        type: "object",
+        properties: {
+          id: {
+            type: "string",
+          },
+          reader: {
+            oneOf: [
+              { type: "string" },
+              { $ref: "#/components/schemas/User" },
+            ],
+          },
+          artist: {
+            oneOf: [
+              { type: "string" },
+              { $ref: "#/components/schemas/User" },
+            ],
+          },
+          createdAt: {
+            type: "string",
+            format: "date-time",
+          },
+          updatedAt: {
+            type: "string",
+            format: "date-time",
+          },
+        },
+      },
+      SubscriptionStatusResponse: {
+        type: "object",
+        properties: {
+          subscribed: {
+            type: "boolean",
+          },
+          subscription: {
+            $ref: "#/components/schemas/Subscription",
+          },
+        },
+      },
       LoginRequest: {
         type: "object",
         properties: {
@@ -193,7 +375,7 @@ const options: OpenAPIV3.Document = {
           role: {
             type: "string",
             description: "Role of the authenticated user",
-            enum: ["writer", "reader"],
+            enum: ["admin", "writer", "reader"],
           },
         },
       },

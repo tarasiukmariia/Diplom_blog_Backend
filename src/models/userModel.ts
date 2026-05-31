@@ -6,6 +6,14 @@ export interface IUser extends Document {
   email: string;
   password: string;
   role: 'admin' | 'writer' | 'reader';
+  bio?: string;
+  avatar?: string;
+  specializations?: string[];
+  socialLinks?: {
+    instagram?: string;
+    facebook?: string;
+    tiktok?: string;
+  };
 }
 
 const userSchema: Schema = new Schema({
@@ -17,6 +25,14 @@ const userSchema: Schema = new Schema({
     enum: ['admin', 'writer', 'reader'],
     default: 'reader',
     required: true,
+  },
+  bio: { type: String },
+  avatar: { type: String },
+  specializations: [{ type: String }],
+  socialLinks: {
+    instagram: { type: String },
+    facebook: { type: String },
+    tiktok: { type: String },
   },
 });
 

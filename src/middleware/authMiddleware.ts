@@ -54,6 +54,30 @@ export const verifyAccessToken = (
   next();
 };
 
+export const optionalVerifyAccessToken = (
+  req: Request,
+  _res: Response,
+  next: NextFunction
+) => {
+  const authHeader = req.headers.authorization;
+  const token = authHeader && authHeader.split(" ")[1];
+
+  if (!token) {
+    return next();
+  }
+
+  const decoded = authService.verifyToken(
+    token,
+    process.env.ACCESS_SECRET || "access_secret"
+  );
+
+  if (decoded) {
+    req.user = decoded;
+  }
+
+  next();
+};
+
 export const handleRefreshToken = (
   req: Request,
   res: Response,

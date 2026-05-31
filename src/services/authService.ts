@@ -13,7 +13,7 @@ export class AuthService {
     username: string,
     email: string,
     password: string,
-    role: "admin" | "writer" | "reader" = "reader"
+    role: "admin" | "writer" | "reader" = "reader",
   ): Promise<IUser> {
     const hashedPassword = await bcrypt.hash(password, 10);
     const user = new User({ username, email, password: hashedPassword, role });
@@ -22,7 +22,7 @@ export class AuthService {
 
   async loginUser(
     email: string,
-    password: string
+    password: string,
   ): Promise<{ token: string; refreshToken: string; role: string }> {
     const user = await User.findOne({ email });
     if (!user) {

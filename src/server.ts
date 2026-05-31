@@ -1,3 +1,4 @@
+import "./utils/loadEnv";
 import express from "express";
 import bodyParser from "body-parser";
 import connectDB from "./config/db";
@@ -8,12 +9,12 @@ import galleryRoutes from "./routes/galleryRoutes";
 import commentRoutes from "./routes/commentRoutes";
 import imageRoutes from "./routes/imageRoutes";
 import complaintRoutes from "./routes/complaintRoutes";
+import artistRoutes from "./routes/artistRoutes";
+import bookingRoutes from "./routes/bookingRoutes";
+import subscriptionRoutes from "./routes/subscriptionRoutes";
 import { setupSwagger } from "./swagger";
 import cors from "cors";
 import cookieParser from "cookie-parser";
-import dotenv from "dotenv";
-
-dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -40,6 +41,9 @@ app.use("/api/gallery", galleryRoutes);
 app.use("/api/comments", commentRoutes);
 app.use("/api/images", imageRoutes);
 app.use("/api/complaints", complaintRoutes);
+app.use("/api/artists", artistRoutes);
+app.use("/api/bookings", bookingRoutes);
+app.use("/api/subscriptions", subscriptionRoutes);
 
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);

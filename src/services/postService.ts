@@ -1,10 +1,16 @@
-import Post, { IPost } from "../models/postModel";
-import User from "../models/userModel";
+import Post, { IPost, PostStatus } from "../models/postModel";
 
 interface GetPostsOptions {
   search: string;
-  author: string;
+  authorId: string;
+  authorIds: string[];
   sort: string;
+  page: number;
+  limit: number;
+}
+
+interface GetModerationPostsOptions {
+  status?: PostStatus;
   page: number;
   limit: number;
 }
@@ -17,24 +23,20 @@ export class PostService {
 
   async getPosts({
     search,
-    author,
+    authorId,
+    authorIds,
     sort,
     page,
     limit,
   }: GetPostsOptions): Promise<{ posts: IPost[]; total: number }> {
-    const query: any = {};
+    const query: any = { status: "approved" };
     if (search) {
       query.title = { $regex: search, $options: "i" };
     }
-    if (author) {
-      const matchingUsers = await User.find({
-        $or: [
-          { username: { $regex: author, $options: "i" } },
-          { email: { $regex: author, $options: "i" } },
-        ],
-      }).select("_id");
-
-      query.author = { $in: matchingUsers.map((user) => user._id) };
+    if (authorId) {
+      query.author = authorId;
+    } else if (authorIds.length > 0) {
+      query.author = { $in: authorIds };
     }
 
     const sortOptions: any = {
@@ -87,7 +89,7 @@ export class PostService {
   }
 
   async getRelatedPosts(currentPostId: string): Promise<any[]> {
-    const posts = await Post.find({ _id: { $ne: currentPostId } })
+    const posts = await Post.find({ _id: { $ne: currentPostId }, status: "approved" })
       .sort({ createdAt: -1 })
       .limit(3)
       .populate({
@@ -95,5 +97,42 @@ export class PostService {
         select: "username email",
       });
     return posts;
+  }
+
+  async getPostsForModeration({
+    status = "pending",
+    page,
+    limit,
+  }: GetModerationPostsOptions): Promise<{ posts: IPost[]; total: number }> {
+    const query = status ? { status } : {};
+    const posts = await Post.find(query)
+      .select("-comments")
+      .sort({ createdAt: -1 })
+      .skip((page - 1) * limit)
+      .limit(limit)
+      .populate({
+        path: "author",
+        select: "username email",
+      });
+
+    const total = await Post.countDocuments(query);
+
+    return { posts, total };
+  }
+
+  async updatePostStatus(slug: string, status: PostStatus): Promise<IPost | null> {
+    return Post.findOneAndUpdate({ slug }, { $set: { status } }, { new: true })
+      .populate({
+        path: "author",
+        select: "username email",
+      })
+      .exec();
+  }
+
+  async markSubscribersNotified(slug: string): Promise<void> {
+    await Post.updateOne(
+      { slug, subscribersNotifiedAt: { $exists: false } },
+      { $set: { subscribersNotifiedAt: new Date() } }
+    );
   }
 }

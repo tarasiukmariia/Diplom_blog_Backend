@@ -10,12 +10,14 @@ cloudinary.v2.config({
 export class ImageService {
   async uploadImageFromBuffer(buffer: Buffer, filename: string): Promise<string> {
     return new Promise((resolve, reject) => {
+      const baseName = filename.replace(/\.[^.]+$/, "");
+      const uniqueId = `${baseName}_${Date.now()}`;
       const stream = cloudinary.v2.uploader.upload_stream({
         folder: "blog_images",
-        public_id: filename,
+        public_id: uniqueId,
       }, (error, result) => {
         if (error) {
-          return reject(new Error("Failed to upload image"));
+          return reject(new Error(`Failed to upload image: ${error.message}`));
         }
         resolve(result?.secure_url || "");
       });
