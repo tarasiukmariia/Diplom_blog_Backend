@@ -12,6 +12,7 @@ import complaintRoutes from "./routes/complaintRoutes";
 import artistRoutes from "./routes/artistRoutes";
 import bookingRoutes from "./routes/bookingRoutes";
 import subscriptionRoutes from "./routes/subscriptionRoutes";
+import chatRoutes from "./routes/chatRoutes";
 import { setupSwagger } from "./swagger";
 import cors from "cors";
 import cookieParser from "cookie-parser";
@@ -44,6 +45,7 @@ app.use("/api/complaints", complaintRoutes);
 app.use("/api/artists", artistRoutes);
 app.use("/api/bookings", bookingRoutes);
 app.use("/api/subscriptions", subscriptionRoutes);
+app.use("/api/chat", chatRoutes);
 
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
