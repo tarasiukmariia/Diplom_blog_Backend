@@ -3,7 +3,7 @@ import { applyBaseSchemaConfig } from "../utils/baseSchemaConfig";
 
 export interface IComplaint extends Document {
   post: mongoose.Types.ObjectId;
-  type: "inappropriate content" | "spam" | "harassment" | "other";
+  type: "inappropriateContent" | "spam" | "harassment" | "other";
   description?: string;
   status: "pending" | "reviewed";
   createdAt: Date;

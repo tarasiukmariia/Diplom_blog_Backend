@@ -15,10 +15,11 @@ export class UserService {
       avatar: string;
     }>
   ) {
-    if (updateData.role) {
-      delete updateData.role;
-    }
-    return await User.findByIdAndUpdate(userId, updateData, { new: true });
+    const safeUpdateData = { ...updateData };
+    delete safeUpdateData.role;
+    delete safeUpdateData.password;
+
+    return await User.findByIdAndUpdate(userId, safeUpdateData, { new: true });
   }
 
   async updateAvatar(userId: string, avatar: string) {

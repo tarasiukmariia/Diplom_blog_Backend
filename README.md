@@ -1,74 +1,89 @@
-# Node TypeScript Express App
+# GlowHub Backend
 
-This project is a Node.js application built with TypeScript and Express, designed to manage user-related operations. It connects to a MongoDB database using Mongoose and follows a structured approach with separate layers for controllers, services, and models.
+Backend API for GlowHub, a makeup platform with articles, artist profiles,
+portfolio galleries, consultation bookings, subscriptions, moderation,
+complaints, image uploads, email notifications, and an AI assistant.
 
-## Project Structure
+## Stack
 
+- Node.js + Express
+- TypeScript
+- MongoDB + Mongoose
+- JWT access tokens and httpOnly refresh cookies
+- Cloudinary for image uploads
+- Nodemailer for email notifications
+- Swagger UI for API documentation
+
+## Main API Areas
+
+- `/api/auth` - registration, login, refresh, logout
+- `/api/user` - current user, avatar upload, protected user operations
+- `/api/posts` - posts, moderation statuses, related posts
+- `/api/comments` - post comments
+- `/api/complaints` - complaints and admin review
+- `/api/gallery` - artist portfolio images
+- `/api/images` - generic image upload for post content
+- `/api/artists` - public artist profiles and artist profile updates
+- `/api/bookings` - consultation requests and artist booking management
+- `/api/subscriptions` - reader subscriptions to artist updates
+- `/api/chat` - persisted AI assistant sessions
+
+Swagger UI is available at `/api-docs`; the raw OpenAPI JSON is available at
+`/api-docs.json`.
+
+## Environment
+
+Create `.env` in the backend root. Do not commit it.
+
+```env
+PORT=3000
+MONGODB_URI=<mongodb-uri>
+FRONTEND_URL=http://localhost:5173
+
+ACCESS_SECRET=<access-token-secret>
+REFRESH_SECRET=<refresh-token-secret>
+ACCESS_EXPIRATION=15m
+REFRESH_EXPIRATION=7d
+
+CLOUDINARY_CLOUD_NAME=<cloud-name>
+CLOUDINARY_API_KEY=<api-key>
+CLOUDINARY_API_SECRET=<api-secret>
+
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=465
+SMTP_SECURE=true
+SMTP_USER=<email>
+SMTP_PASS=<app-password>
+SMTP_FROM="GlowHub <email>"
+
+OPENAI_API_KEY=<openai-api-key>
+OPENAI_MODEL=gpt-4o-mini
 ```
-node-ts-express-app
-├── src
-│   ├── controllers        # Contains controllers for handling requests
-│   │   └── userController.ts
-│   ├── services           # Contains business logic for user operations
-│   │   └── userService.ts
-│   ├── models             # Contains Mongoose models
-│   │   └── userModel.ts
-│   ├── routes             # Contains route definitions
-│   │   └── userRoutes.ts
-│   ├── config             # Contains configuration files
-│   │   └── db.ts
-│   ├── app.ts             # Main application file
-│   └── server.ts          # Server startup file
-├── package.json           # NPM configuration file
-├── tsconfig.json          # TypeScript configuration file
-├── .env                   # Environment variables
-└── README.md              # Project documentation
+
+SMTP and OpenAI are optional at runtime. If SMTP is missing, email sending is
+skipped. If OpenAI is missing, chat endpoints return a service-unavailable
+response.
+
+## Scripts
+
+```bash
+npm install
+npm run dev
+npm run build
+npm start
 ```
 
-## Setup Instructions
+## Roles
 
-1. **Clone the repository:**
-   ```
-   git clone <repository-url>
-   cd node-ts-express-app
-   ```
+- `reader` - reads posts, comments, subscribes to artists, sends complaints,
+  uses the AI chat.
+- `writer` - manages artist profile, gallery, posts, and consultation bookings.
+- `admin` - moderates posts and complaints.
 
-2. **Install dependencies:**
-   ```
-   npm install
-   ```
+## Notes
 
-3. **Configure environment variables:**
-   Create a `.env` file in the root directory and add your MongoDB connection string:
-   ```
-   MONGODB_URI=<your_mongodb_connection_string>
-   ```
-
-   To enable SMTP email notifications, add:
-   ```
-   SMTP_HOST=smtp.gmail.com
-   SMTP_PORT=465
-   SMTP_SECURE=true
-   SMTP_USER=your@gmail.com
-   SMTP_PASS=<app-password>
-   SMTP_FROM="GlowHub <your@gmail.com>"
-   FRONTEND_URL=http://localhost:5173
-   ```
-
-   For Gmail, enable 2-Step Verification in your Google Account, then create an
-   App Password for Mail and use that value as `SMTP_PASS`. Do not use your
-   normal Google account password and do not commit `.env`.
-
-4. **Run the application:**
-   ```
-   npm run start
-   ```
-
-## Usage
-
-- The application exposes RESTful API endpoints for user management. You can create, retrieve, update, and delete users.
-- The routes are defined in `src/routes/userRoutes.ts` and handled by the `UserController` in `src/controllers/userController.ts`.
-
-## License
-
-This project is licensed under the MIT License.
+- Uploaded files are handled in memory by Multer and then sent to Cloudinary.
+- Refresh tokens are stored in httpOnly cookies.
+- New and edited posts are moderated before public publication.
+- Email notifications are sent for consultation bookings and newly approved
+  posts from subscribed artists.

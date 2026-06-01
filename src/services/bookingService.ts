@@ -6,7 +6,7 @@ class BookingService {
   async createBooking(data: {
     name: string;
     email: string;
-    phone: string;
+    phone?: string;
     message?: string;
     artistId: string;
   }): Promise<IBooking> {
@@ -22,12 +22,6 @@ class BookingService {
 
   async getBookingsForArtist(artistId: string): Promise<IBooking[]> {
     return BookingModel.find({ artist: artistId }).sort({ createdAt: -1 });
-  }
-
-  async getAllBookings(): Promise<IBooking[]> {
-    return BookingModel.find()
-      .populate("artist", "username")
-      .sort({ createdAt: -1 });
   }
 
   async updateBookingStatus(
