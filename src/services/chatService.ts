@@ -165,13 +165,14 @@ class ChatService {
           },
         },
         (response) => {
-          let data = "";
+          const chunks: Buffer[] = [];
 
-          response.on("data", (chunk) => {
-            data += chunk;
+          response.on("data", (chunk: Buffer) => {
+            chunks.push(chunk);
           });
 
           response.on("end", () => {
+            const data = Buffer.concat(chunks).toString("utf8");
             try {
               const parsed = JSON.parse(data || "{}") as T & OpenAiChatResponse;
 
